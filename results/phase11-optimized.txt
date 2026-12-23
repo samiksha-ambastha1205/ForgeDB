@@ -1,0 +1,26 @@
+goos: windows
+goarch: amd64
+pkg: forgedb/internal/mvcc
+cpu: 12th Gen Intel(R) Core(TM) i5-12450H
+BenchmarkVersionLookup/one-key-12         	 3907100	       309.4 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/one-key-12         	 3915808	       312.3 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/one-key-12         	 3741242	       322.3 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/one-key-12         	 3588116	       329.8 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/one-key-12         	 3776880	       356.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/unrelated-1000-12  	 3210958	       410.2 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/unrelated-1000-12  	 3866124	       347.4 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/unrelated-1000-12  	 3279439	       367.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/unrelated-1000-12  	 3588192	       356.5 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/unrelated-1000-12  	 3195433	       373.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/history-100-12     	 3491732	       382.7 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/history-100-12     	 3745579	       326.6 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/history-100-12     	 3247536	       397.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/history-100-12     	 2769364	       488.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/history-100-12     	 3464983	       348.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/snapshot-1000-12   	 3142046	       403.1 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/snapshot-1000-12   	 3391747	       396.5 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/snapshot-1000-12   	 3539170	       374.8 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/snapshot-1000-12   	 3669934	       352.4 ns/op	      64 B/op	       4 allocs/op
+BenchmarkVersionLookup/snapshot-1000-12   	 3618505	       378.6 ns/op	      64 B/op	       4 allocs/op
+PASS
+ok  	forgedb/internal/mvcc	37.434s

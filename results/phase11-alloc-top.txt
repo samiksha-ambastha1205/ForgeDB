@@ -1,0 +1,28 @@
+File: forgedb-profile-6a718619-5c25-4dc8-b206-def90a83e2af.exe
+Build ID: C:\Users\samik\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9a585538-f35f-4464-8a55-6f6e9b274465}\Temp\go-build2887958017\b001\forgedb.test.exe2026-12-23 15:18:28.2865679 +0530 IST
+Type: alloc_space
+Time: 2026-12-23 15:18:39 IST
+Showing nodes accounting for 516.78MB, 89.67% of 576.29MB total
+Dropped 102 nodes (cum <= 2.88MB)
+Showing top 20 nodes out of 80
+      flat  flat%   sum%        cum   cum%
+   82.50MB 14.32% 14.32%    82.50MB 14.32%  forgedb/internal/sstable.decodeRecord
+   77.30MB 13.41% 27.73%    77.30MB 13.41%  forgedb/internal/cache.(*Cache).Get
+      48MB  8.33% 36.06%   173.25MB 30.06%  forgedb/internal/sstable.(*Reader).Get
+   41.53MB  7.21% 43.27%    90.62MB 15.72%  forgedb/internal/sstable.(*Reader).NewBlockIterator
+   37.50MB  6.51% 49.77%    37.50MB  6.51%  forgedb/internal/sstable.(*MergeIterator).Item (partial-inline)
+   35.30MB  6.13% 55.90%   235.90MB 40.93%  forgedb/internal/mvcc.(*DB).scanAt
+      33MB  5.73% 61.63%   115.56MB 20.05%  forgedb/internal/sstable.(*MergeIterator).Next
+      20MB  3.47% 65.10%       20MB  3.47%  forgedb/internal/sstable.(*TableIterator).Item
+      20MB  3.47% 68.57%       20MB  3.47%  forgedb/internal/sstable.(*BlockIterator).Item (inline)
+   19.51MB  3.39% 71.95%   229.77MB 39.87%  forgedb/internal/storage.(*Manager).Get
+   14.01MB  2.43% 74.38%    14.01MB  2.43%  syscall.UTF16FromString
+   12.50MB  2.17% 76.55%    12.50MB  2.17%  forgedb/internal/mvcc.decodeVersion
+      12MB  2.08% 78.63%    44.51MB  7.72%  forgedb/internal/sstable.OpenWithCache
+      11MB  1.91% 80.54%       11MB  1.91%  forgedb/internal/sstable.decodeIndex
+   10.87MB  1.89% 82.43%   212.78MB 36.92%  forgedb/internal/relational.(*statementStore).Scan
+   10.71MB  1.86% 84.29%   246.62MB 42.79%  forgedb/internal/lsmstore.(*Store).Scan
+   10.02MB  1.74% 86.03%    15.53MB  2.70%  forgedb/internal/sstable.Create
+    7.50MB  1.30% 87.33%     7.50MB  1.30%  forgedb/internal/mvcc.decodeValue
+       7MB  1.21% 88.54%        7MB  1.21%  os.newFile
+    6.51MB  1.13% 89.67%    41.06MB  7.12%  forgedb/internal/storage.(*Manager).compactLevel

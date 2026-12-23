@@ -1,0 +1,32 @@
+# Local build and test artifacts
+.build-cache/
+*.exe
+*.test
+*.out
+coverage/
+node_modules/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local database files
+*.db
+*.db-wal
+*.db-shm
+
+# Windows and editor files
+Thumbs.db
+.DS_Store
+
+# Benchmark-generated binary data
+*.dat
+
+# Go profiling artifacts
+*.cpu
+*.heap
+*.prof
+
+# Temporary review patches
+*.patch

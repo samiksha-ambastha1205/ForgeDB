@@ -1,0 +1,29 @@
+File: forgedb-profile-6a718619-5c25-4dc8-b206-def90a83e2af.exe
+Build ID: C:\Users\samik\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9a585538-f35f-4464-8a55-6f6e9b274465}\Temp\go-build2887958017\b001\forgedb.test.exe2026-12-23 15:18:28.2865679 +0530 IST
+Type: cpu
+Time: 2026-12-23 15:18:29 IST
+Duration: 10.07s, Total samples = 18.12s (179.88%)
+Showing nodes accounting for 16.09s, 88.80% of 18.12s total
+Dropped 364 nodes (cum <= 0.09s)
+Showing top 20 nodes out of 146
+      flat  flat%   sum%        cum   cum%
+    15.27s 84.27% 84.27%     15.28s 84.33%  runtime.cgocall
+     0.11s  0.61% 84.88%      0.26s  1.43%  runtime.lock2
+     0.11s  0.61% 85.49%      0.11s  0.61%  runtime.semawakeup
+     0.10s  0.55% 86.04%      0.10s  0.55%  runtime.memmove
+     0.10s  0.55% 86.59%      0.10s  0.55%  runtime.semasleep
+     0.09s   0.5% 87.09%      0.14s  0.77%  runtime.tryDeferToSpanScan
+     0.07s  0.39% 87.47%      0.20s  1.10%  runtime.scanObject
+     0.03s  0.17% 87.64%      0.11s  0.61%  fmt.Sprintf
+     0.03s  0.17% 87.80%      0.32s  1.77%  forgedb/internal/sstable.(*Reader).Get
+     0.03s  0.17% 87.97%      5.22s 28.81%  forgedb/internal/storage.(*Manager).Get
+     0.03s  0.17% 88.13%      0.24s  1.32%  runtime.growslice
+     0.02s  0.11% 88.25%      0.40s  2.21%  forgedb/internal/storage.(*pinnedIterator).Next
+     0.02s  0.11% 88.36%      0.15s  0.83%  runtime.findRunnable
+     0.02s  0.11% 88.47%      0.28s  1.55%  runtime.lockWithRank (inline)
+     0.01s 0.055% 88.52%      4.05s 22.35%  forgedb/internal/mvcc.(*DB).Get
+     0.01s 0.055% 88.58%      0.80s  4.42%  forgedb/internal/mvcc.(*DB).commit
+     0.01s 0.055% 88.63%      0.30s  1.66%  forgedb/internal/sstable.(*MergeIterator).advance
+     0.01s 0.055% 88.69%      0.37s  2.04%  forgedb/internal/sstable.(*Reader).NewBlockIterator
+     0.01s 0.055% 88.74%      5.39s 29.75%  forgedb/internal/sstable.OpenWithCache
+     0.01s 0.055% 88.80%      6.76s 37.31%  forgedb/internal/storage.(*Manager).fileSize

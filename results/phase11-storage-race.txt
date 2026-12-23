@@ -1,0 +1,19 @@
+=== RUN   TestPhase11StorageExperiment
+=== RUN   TestPhase11StorageExperiment/keys-64
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=248975 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=54.3591ms count=2 read_bytes=18216 write_bytes=4048 compaction_ns=36180300 foreground_write_p50_ns=1061800 p95_ns=2049300 p99_ns=12430400
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=433453 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-256
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=468068 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=55.4549ms count=2 read_bytes=70628 write_bytes=15776 compaction_ns=48079400 foreground_write_p50_ns=1007700 p95_ns=2007600 p99_ns=12264100
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=519375 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-1024
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=433418 file_bytes=38576 logical_bytes=1360 file_read_amp=28.365 files_probed=80 cache_hits=78 cache_misses=2
+    phase11_experiment_test.go:108: compaction levels=map[2:3] elapsed=149.6929ms count=2 read_bytes=280952 write_bytes=62792 compaction_ns=145603700 foreground_write_p50_ns=1000600 p95_ns=2002700 p99_ns=2050400
+    phase11_experiment_test.go:112: stage=after levels=map[2:3] reads=80 ns/op=432347 file_bytes=25456 logical_bytes=1360 file_read_amp=18.718 files_probed=81 cache_hits=78 cache_misses=2
+--- PASS: TestPhase11StorageExperiment (1.21s)
+    --- PASS: TestPhase11StorageExperiment/keys-64 (0.27s)
+    --- PASS: TestPhase11StorageExperiment/keys-256 (0.32s)
+    --- PASS: TestPhase11StorageExperiment/keys-1024 (0.62s)
+PASS
+ok  	forgedb/internal/storage	3.678s

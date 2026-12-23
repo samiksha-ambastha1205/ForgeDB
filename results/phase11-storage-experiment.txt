@@ -1,0 +1,53 @@
+=== RUN   TestPhase11StorageExperiment
+=== RUN   TestPhase11StorageExperiment/keys-64
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=319606 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=55.8159ms count=2 read_bytes=18216 write_bytes=4048 compaction_ns=43798100 foreground_write_p50_ns=1004700 p95_ns=2531300 p99_ns=11595000
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=234775 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-256
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=337915 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=76.2075ms count=2 read_bytes=70628 write_bytes=15776 compaction_ns=69914100 foreground_write_p50_ns=996300 p95_ns=2074200 p99_ns=2623700
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=384473 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-1024
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=257188 file_bytes=38576 logical_bytes=1360 file_read_amp=28.365 files_probed=80 cache_hits=78 cache_misses=2
+    phase11_experiment_test.go:108: compaction levels=map[2:3] elapsed=204.7657ms count=2 read_bytes=280952 write_bytes=62792 compaction_ns=198202800 foreground_write_p50_ns=999400 p95_ns=2005800 p99_ns=2515200
+    phase11_experiment_test.go:112: stage=after levels=map[2:3] reads=80 ns/op=374595 file_bytes=25456 logical_bytes=1360 file_read_amp=18.718 files_probed=81 cache_hits=78 cache_misses=2
+--- PASS: TestPhase11StorageExperiment (1.29s)
+    --- PASS: TestPhase11StorageExperiment/keys-64 (0.36s)
+    --- PASS: TestPhase11StorageExperiment/keys-256 (0.39s)
+    --- PASS: TestPhase11StorageExperiment/keys-1024 (0.53s)
+=== RUN   TestPhase11StorageExperiment
+=== RUN   TestPhase11StorageExperiment/keys-64
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=182853 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=55.3455ms count=2 read_bytes=18216 write_bytes=4048 compaction_ns=34571100 foreground_write_p50_ns=589700 p95_ns=2113600 p99_ns=12740900
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=234731 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-256
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=306547 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=65.58ms count=2 read_bytes=70628 write_bytes=15776 compaction_ns=47997200 foreground_write_p50_ns=1092900 p95_ns=2270900 p99_ns=11965700
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=290943 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-1024
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=177418 file_bytes=38576 logical_bytes=1360 file_read_amp=28.365 files_probed=80 cache_hits=78 cache_misses=2
+    phase11_experiment_test.go:108: compaction levels=map[2:3] elapsed=108.35ms count=2 read_bytes=280952 write_bytes=62792 compaction_ns=104492600 foreground_write_p50_ns=1001400 p95_ns=1545000 p99_ns=1597600
+    phase11_experiment_test.go:112: stage=after levels=map[2:3] reads=80 ns/op=258023 file_bytes=25456 logical_bytes=1360 file_read_amp=18.718 files_probed=81 cache_hits=78 cache_misses=2
+--- PASS: TestPhase11StorageExperiment (0.91s)
+    --- PASS: TestPhase11StorageExperiment/keys-64 (0.23s)
+    --- PASS: TestPhase11StorageExperiment/keys-256 (0.25s)
+    --- PASS: TestPhase11StorageExperiment/keys-1024 (0.42s)
+=== RUN   TestPhase11StorageExperiment
+=== RUN   TestPhase11StorageExperiment/keys-64
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=132448 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=48.8393ms count=2 read_bytes=18216 write_bytes=4048 compaction_ns=28892900 foreground_write_p50_ns=756800 p95_ns=2523500 p99_ns=9389800
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=121203 file_bytes=7680 logical_bytes=1360 file_read_amp=5.647 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-256
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=150502 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+    phase11_experiment_test.go:108: compaction levels=map[2:1] elapsed=50.8535ms count=2 read_bytes=70628 write_bytes=15776 compaction_ns=37046800 foreground_write_p50_ns=803800 p95_ns=1999200 p99_ns=11531200
+    phase11_experiment_test.go:112: stage=after levels=map[2:1] reads=80 ns/op=177563 file_bytes=11200 logical_bytes=1360 file_read_amp=8.235 files_probed=80 cache_hits=80 cache_misses=0
+=== RUN   TestPhase11StorageExperiment/keys-1024
+    phase11_experiment_test.go:82: stage=before levels=map[0:8] reads=80 ns/op=168211 file_bytes=38576 logical_bytes=1360 file_read_amp=28.365 files_probed=80 cache_hits=78 cache_misses=2
+    phase11_experiment_test.go:108: compaction levels=map[2:3] elapsed=105.459ms count=2 read_bytes=280952 write_bytes=62792 compaction_ns=101676200 foreground_write_p50_ns=1000200 p95_ns=1589600 p99_ns=1755800
+    phase11_experiment_test.go:112: stage=after levels=map[2:3] reads=80 ns/op=178587 file_bytes=25456 logical_bytes=1360 file_read_amp=18.718 files_probed=81 cache_hits=78 cache_misses=2
+--- PASS: TestPhase11StorageExperiment (0.79s)
+    --- PASS: TestPhase11StorageExperiment/keys-64 (0.19s)
+    --- PASS: TestPhase11StorageExperiment/keys-256 (0.20s)
+    --- PASS: TestPhase11StorageExperiment/keys-1024 (0.40s)
+PASS
+ok  	forgedb/internal/storage	4.495s

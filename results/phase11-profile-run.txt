@@ -1,0 +1,7 @@
+=== RUN   TestPhase11SustainedMaintenance
+    phase11_stress_test.go:122: cycle=0 flushBytes=59953 compactions=20 compactionRead=325722 compactionWrite=324647 WALSyncs=306
+    phase11_stress_test.go:122: cycle=1 flushBytes=59586 compactions=22 compactionRead=989161 compactionWrite=987791 WALSyncs=300
+    phase11_stress_test.go:122: cycle=2 flushBytes=62286 compactions=24 compactionRead=1490257 compactionWrite=1488464 WALSyncs=300
+--- PASS: TestPhase11SustainedMaintenance (10.07s)
+PASS
+ok  	forgedb	11.179s

@@ -1,0 +1,11 @@
+goos: windows
+goarch: amd64
+pkg: forgedb/internal/mvcc
+cpu: 12th Gen Intel(R) Core(TM) i5-12450H
+BenchmarkConcurrentTransactions-12    	     100	    129150 ns/op	   34180 B/op	    1075 allocs/op
+BenchmarkConcurrentTransactions-12    	     100	     99662 ns/op	   34808 B/op	    1109 allocs/op
+BenchmarkConcurrentTransactions-12    	     100	     89941 ns/op	   34121 B/op	    1072 allocs/op
+BenchmarkConcurrentTransactions-12    	     100	     88491 ns/op	   35523 B/op	    1147 allocs/op
+BenchmarkConcurrentTransactions-12    	     100	    112620 ns/op	   35476 B/op	    1142 allocs/op
+PASS
+ok  	forgedb/internal/mvcc	1.967s

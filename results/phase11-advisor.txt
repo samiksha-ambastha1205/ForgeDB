@@ -1,0 +1,10 @@
+=== RUN   TestPhase11AdvisorExperiment
+    phase11_experiment_test.go:69: run=0 target=4194304 ops/s=126.7 p50_ns=2670400 p95_ns=23298200 p99_ns=59771100 flush_bytes=0 compaction_bytes=0 wal_syncs=120 advice="write-heavy"
+    phase11_experiment_test.go:69: run=0 target=8388608 ops/s=396.4 p50_ns=2309100 p95_ns=3465900 p99_ns=5249900 flush_bytes=0 compaction_bytes=0 wal_syncs=120 advice="write-heavy"
+    phase11_experiment_test.go:69: run=1 target=4194304 ops/s=370.9 p50_ns=2243300 p95_ns=3972000 p99_ns=5259600 flush_bytes=0 compaction_bytes=0 wal_syncs=120 advice="write-heavy"
+    phase11_experiment_test.go:69: run=1 target=8388608 ops/s=385.7 p50_ns=2299600 p95_ns=5081200 p99_ns=8090400 flush_bytes=0 compaction_bytes=0 wal_syncs=120 advice="write-heavy"
+    phase11_experiment_test.go:69: run=2 target=4194304 ops/s=366.3 p50_ns=2447000 p95_ns=4037300 p99_ns=7704300 flush_bytes=0 compaction_bytes=0 wal_syncs=120 advice="write-heavy"
+    phase11_experiment_test.go:69: run=2 target=8388608 ops/s=331.0 p50_ns=2400000 p95_ns=4608000 p99_ns=5897700 flush_bytes=0 compaction_bytes=0 wal_syncs=120 advice="write-heavy"
+--- PASS: TestPhase11AdvisorExperiment (3.27s)
+PASS
+ok  	forgedb	5.615s

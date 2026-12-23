@@ -1,0 +1,23 @@
+ok  	forgedb	3.345s
+?   	forgedb/bench/fsync	[no test files]
+?   	forgedb/cmd/forgedb	[no test files]
+ok  	forgedb/cmd/forgedb-bench	2.663s
+ok  	forgedb/internal/bloom	1.944s
+ok  	forgedb/internal/cache	1.436s
+ok  	forgedb/internal/codec	1.448s
+ok  	forgedb/internal/intelligence	1.517s
+?   	forgedb/internal/lsmstore	[no test files]
+ok  	forgedb/internal/manifest	2.424s
+ok  	forgedb/internal/memtable	1.886s
+ok  	forgedb/internal/metrics	1.485s
+ok  	forgedb/internal/mvcc	2.220s
+ok  	forgedb/internal/relational	1.743s
+ok  	forgedb/internal/shell	2.024s
+ok  	forgedb/internal/sql/executor	1.795s
+ok  	forgedb/internal/sql/lexer	1.520s
+ok  	forgedb/internal/sql/parser	1.933s
+?   	forgedb/internal/sql/planner	[no test files]
+ok  	forgedb/internal/sstable	1.464s
+ok  	forgedb/internal/storage	4.779s
+ok  	forgedb/internal/vfs	1.486s
+ok  	forgedb/internal/wal	1.531s
