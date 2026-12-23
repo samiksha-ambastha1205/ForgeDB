@@ -1,0 +1,4 @@
+=== RUN   TestExtendedRangeMaintenance
+--- PASS: TestExtendedRangeMaintenance (25.59s)
+PASS
+ok  	forgedb/internal/mvcc	28.511s

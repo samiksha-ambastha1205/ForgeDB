@@ -2,9 +2,9 @@ package mvcc
 
 import (
 	"sort"
-	"strings"
 	"sync"
 
+	"forgedb/internal/keyrange"
 	"forgedb/internal/storage"
 )
 
@@ -14,7 +14,21 @@ type Tx struct {
 	writes        map[string]storage.BatchOperation
 	guardKeys     map[string]bool
 	guardPrefixes map[string]bool
+	guardRanges   []keyrange.Bounds
 	closed        bool
+}
+
+// GuardRange rejects commits if a key in the range changed since Begin.
+func (tx *Tx) GuardRange(bounds keyrange.Bounds) error {
+	tx.mu.Lock()
+	defer tx.mu.Unlock()
+	if tx.closed {
+		return ErrTransactionClosed
+	}
+	if !bounds.Empty() {
+		tx.guardRanges = append(tx.guardRanges, bounds)
+	}
+	return nil
 }
 
 func (db *DB) Begin() *Tx {
@@ -98,12 +112,19 @@ func (tx *Tx) write(op storage.BatchOperation) error {
 	return nil
 }
 func (tx *Tx) Scan(prefix string) ([]Entry, error) {
+	if !validKey(prefix) {
+		return nil, ErrReservedKey
+	}
+	return tx.ScanRange(keyrange.Prefix(prefix))
+}
+
+func (tx *Tx) ScanRange(bounds keyrange.Bounds) ([]Entry, error) {
 	tx.mu.Lock()
 	defer tx.mu.Unlock()
 	if tx.closed {
 		return nil, ErrTransactionClosed
 	}
-	rows, err := tx.snapshot.Scan(prefix)
+	rows, err := tx.snapshot.ScanRange(bounds)
 	if err != nil {
 		return nil, err
 	}
@@ -112,7 +133,7 @@ func (tx *Tx) Scan(prefix string) ([]Entry, error) {
 		merged[row.Key] = row.Value
 	}
 	for k, op := range tx.writes {
-		if !strings.HasPrefix(k, prefix) {
+		if !bounds.Contains(k) {
 			continue
 		}
 		if op.Delete {
@@ -153,6 +174,15 @@ func (tx *Tx) Commit() error {
 	}
 	if len(tx.guardPrefixes) > 0 {
 		changed, err := db.changedPrefixes(tx.guardPrefixes, tx.snapshot.sequence)
+		if err != nil {
+			return err
+		}
+		if changed {
+			return ErrConflict
+		}
+	}
+	for _, bounds := range tx.guardRanges {
+		changed, err := db.changedRange(bounds, tx.snapshot.sequence)
 		if err != nil {
 			return err
 		}

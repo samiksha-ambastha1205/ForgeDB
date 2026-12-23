@@ -1,0 +1,92 @@
+# Phase 12 baseline
+
+Windows amd64, Intel i5-12450H, Go 1.27.5. Five repetitions, one operation per repetition. Setup is excluded. Memory and history use a non-durable in-memory manager. SSTables and mixed use OS-backed storage with WAL sync. Three rounds of updates, with deletes in the last round, are used for non-memory layouts. The historical snapshot is taken after the first round.
+
+| Workload | Median ns/op | B/op | allocs/op |
+|---|---:|---:|---:|
+| keys-1000/memory/fixed-10 | 1147800 | 683040 | 15064 |
+| keys-1000/memory/fixed-100 | 1068600 | 693664 | 15067 |
+| keys-1000/memory/empty | 997500 | 681728 | 15059 |
+| keys-1000/memory/first | 1415900 | 683040 | 15064 |
+| keys-1000/memory/last | 929900 | 683040 | 15064 |
+| keys-1000/memory/historical | 941900 | 683040 | 15064 |
+| keys-1000/memory/full | 955600 | 771488 | 15070 |
+| keys-1000/sstables/fixed-10 | 2786800 | 1791272 | 55254 |
+| keys-1000/sstables/fixed-100 | 2827500 | 1801896 | 55257 |
+| keys-1000/sstables/empty | 2936900 | 1789960 | 55249 |
+| keys-1000/sstables/first | 2846900 | 1791272 | 55254 |
+| keys-1000/sstables/last | 3345900 | 1791272 | 55254 |
+| keys-1000/sstables/historical | 3061100 | 1776872 | 53454 |
+| keys-1000/sstables/full | 3168400 | 1879720 | 55260 |
+| keys-1000/mixed/fixed-10 | 2871000 | 1670256 | 51135 |
+| keys-1000/mixed/fixed-100 | 2842900 | 1680880 | 51138 |
+| keys-1000/mixed/empty | 2963700 | 1668944 | 51130 |
+| keys-1000/mixed/first | 3147700 | 1670256 | 51135 |
+| keys-1000/mixed/last | 3355300 | 1670256 | 51135 |
+| keys-1000/mixed/historical | 3163100 | 1655856 | 49335 |
+| keys-1000/mixed/full | 2844000 | 1758704 | 51141 |
+| keys-1000/history/fixed-10 | 2286800 | 1422432 | 42864 |
+| keys-1000/history/fixed-100 | 2269300 | 1433056 | 42867 |
+| keys-1000/history/empty | 2213400 | 1421120 | 42859 |
+| keys-1000/history/first | 2173900 | 1422432 | 42864 |
+| keys-1000/history/last | 2285500 | 1422432 | 42864 |
+| keys-1000/history/historical | 2142400 | 1408032 | 41064 |
+| keys-1000/history/full | 2209900 | 1510880 | 42870 |
+| keys-10000/memory/fixed-10 | 12630700 | 6269712 | 150123 |
+| keys-10000/memory/fixed-100 | 12643900 | 6280352 | 150127 |
+| keys-10000/memory/empty | 14338300 | 6268384 | 150118 |
+| keys-10000/memory/first | 12917500 | 6269696 | 150123 |
+| keys-10000/memory/last | 11799300 | 6269712 | 150123 |
+| keys-10000/memory/historical | 11702600 | 6269712 | 150123 |
+| keys-10000/memory/full | 14040900 | 8111264 | 150138 |
+| keys-10000/sstables/fixed-10 | 90570200 | 19234784 | 554066 |
+| keys-10000/sstables/fixed-100 | 77328900 | 19244560 | 554063 |
+| keys-10000/sstables/empty | 88425800 | 19234096 | 554063 |
+| keys-10000/sstables/first | 72251800 | 19235328 | 554068 |
+| keys-10000/sstables/last | 73169700 | 19234960 | 554067 |
+| keys-10000/sstables/historical | 71591200 | 19089968 | 536062 |
+| keys-10000/sstables/full | 79515700 | 20618352 | 554083 |
+| keys-10000/mixed/fixed-10 | 29066700 | 16097168 | 510262 |
+| keys-10000/mixed/fixed-100 | 34318400 | 16107712 | 510264 |
+| keys-10000/mixed/empty | 42769000 | 16096512 | 510259 |
+| keys-10000/mixed/first | 38512900 | 16097200 | 510261 |
+| keys-10000/mixed/last | 35214900 | 16097088 | 510261 |
+| keys-10000/mixed/historical | 33819900 | 15953072 | 492261 |
+| keys-10000/mixed/full | 31388300 | 17479088 | 510271 |
+| keys-10000/history/fixed-10 | 35205000 | 13614480 | 428123 |
+| keys-10000/history/fixed-100 | 32199100 | 13625104 | 428126 |
+| keys-10000/history/empty | 36003300 | 13613168 | 428118 |
+| keys-10000/history/first | 31860700 | 13614480 | 428123 |
+| keys-10000/history/last | 34410000 | 13614480 | 428123 |
+| keys-10000/history/historical | 34916500 | 13470464 | 410123 |
+| keys-10000/history/full | 37035000 | 14997264 | 428136 |
+| keys-100000/memory/fixed-10 | 181628500 | 58398624 | 1500574 |
+| keys-100000/memory/fixed-100 | 185790300 | 58409248 | 1500577 |
+| keys-100000/memory/empty | 195772900 | 58397296 | 1500569 |
+| keys-100000/memory/first | 181529800 | 58398624 | 1500574 |
+| keys-100000/memory/last | 186495400 | 58398608 | 1500574 |
+| keys-100000/memory/historical | 176089200 | 58398608 | 1500574 |
+| keys-100000/memory/full | 188546900 | 80613648 | 1500598 |
+| keys-100000/sstables/fixed-10 | 869919600 | 187987536 | 5539161 |
+| keys-100000/sstables/fixed-100 | 935808700 | 187997216 | 5539155 |
+| keys-100000/sstables/empty | 886517100 | 187984480 | 5539144 |
+| keys-100000/sstables/first | 825195300 | 187986064 | 5539153 |
+| keys-100000/sstables/last | 812800200 | 187986160 | 5539149 |
+| keys-100000/sstables/historical | 714969700 | 186547536 | 5359159 |
+| keys-100000/sstables/full | 928177800 | 205580112 | 5539168 |
+| keys-100000/mixed/fixed-10 | 836919200 | 169409512 | 5119771 |
+| keys-100000/mixed/fixed-100 | 718770400 | 169419528 | 5119772 |
+| keys-100000/mixed/empty | 682997900 | 169409608 | 5119771 |
+| keys-100000/mixed/first | 711894900 | 169409400 | 5119775 |
+| keys-100000/mixed/last | 731604800 | 169410280 | 5119774 |
+| keys-100000/mixed/historical | 720439700 | 167969224 | 4939768 |
+| keys-100000/mixed/full | 673298200 | 187007288 | 5119809 |
+| keys-100000/history/fixed-10 | 571878000 | 131838096 | 4280574 |
+| keys-100000/history/fixed-100 | 499546300 | 131848736 | 4280577 |
+| keys-100000/history/empty | 762476700 | 131836784 | 4280569 |
+| keys-100000/history/first | 595148800 | 131838096 | 4280574 |
+| keys-100000/history/last | 467118900 | 131838112 | 4280574 |
+| keys-100000/history/historical | 507239800 | 130398096 | 4100574 |
+| keys-100000/history/full | 580117700 | 149432848 | 4280597 |
+
+Raw output: [phase12-before.txt](phase12-before.txt). Original path uses prefix scans followed by filtering. Full runs use `-benchtime=1x -count=5` to bound setup and runtime.

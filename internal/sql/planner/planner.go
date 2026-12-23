@@ -10,11 +10,12 @@ import (
 )
 
 type Node struct {
-	Kind      string
-	Child     *Node
-	Index     string
-	Key       []any
-	Low, High any
+	Kind                        string
+	Child                       *Node
+	Index                       string
+	Key                         []any
+	Low, High                   any
+	LowExclusive, HighInclusive bool
 }
 
 // Plan keeps the complete predicate as a filter after the access path.
@@ -37,18 +38,39 @@ func Plan(stmt *parser.Statement, table relational.Table) *Node {
 	// Prefer a primary-key equality to any secondary index.
 	if len(table.PrimaryKey) == 1 {
 		col := table.Columns[table.PrimaryKey[0]].Name
+		var lowKey, highKey string
 		for _, e := range conditions {
 			if e.Kind == "binary" && e.Left.Kind == "column" && e.Left.Name == col && e.Right.Kind == "literal" && e.Right.Value != nil {
+				value := e.Right.Value
+				if _, err := relational.EncodeRow([]relational.Column{table.Columns[table.PrimaryKey[0]]}, []any{value}); err != nil {
+					continue
+				}
+				encoded, err := relational.EncodeKey(value)
+				if err != nil {
+					continue
+				}
+				key := string(encoded)
+				if access.Kind == "PointLookup" {
+					continue
+				}
 				switch e.Op {
 				case "=":
-					access = &Node{Kind: "PointLookup", Key: []any{e.Right.Value}}
-				case ">=":
+					access = &Node{Kind: "PointLookup", Key: []any{value}}
+				case ">=", ">":
 					if access.Kind == "FullScan" {
-						access = &Node{Kind: "PKRangeScan", Low: e.Right.Value}
+						access = &Node{Kind: "PKRangeScan"}
 					}
-				case "<":
+					exclusive := e.Op == ">"
+					if access.Low == nil || key > lowKey || key == lowKey && exclusive {
+						access.Low, access.LowExclusive, lowKey = value, exclusive, key
+					}
+				case "<", "<=":
 					if access.Kind == "FullScan" {
-						access = &Node{Kind: "PKRangeScan", High: e.Right.Value}
+						access = &Node{Kind: "PKRangeScan"}
+					}
+					inclusive := e.Op == "<="
+					if access.High == nil || key < highKey || key == highKey && !inclusive {
+						access.High, access.HighInclusive, highKey = value, inclusive, key
 					}
 				}
 			}

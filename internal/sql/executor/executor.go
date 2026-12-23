@@ -350,7 +350,7 @@ func selectRows(db *relational.Database, s *parser.Statement, out *Result) error
 		if access.High != nil {
 			hi = []any{access.High}
 		}
-		rows, err = db.Scan(s.Table, lo, hi)
+		rows, err = db.ScanWithBounds(s.Table, lo, hi, access.LowExclusive, access.HighInclusive)
 	case "IndexScan":
 		out.Stats.Index = access.Index
 		rows, err = db.IndexLookup(s.Table, access.Index, access.Low)

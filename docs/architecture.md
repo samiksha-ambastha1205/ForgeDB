@@ -42,7 +42,9 @@ writers and concurrent opens of the same directory are unsupported.
 MVCC keeps an in-memory map of logical keys to ascending commit sequences.
 Open rebuilds it from recovered storage. Point reads search the sequence
 list and issue a targeted storage lookup. Values and tombstones remain in
-the LSM. Range scans still use the merged storage iterator. See the
-[Phase 11 report](phase11.md) for costs and measurements.
+the LSM. Range scans seek in ordered MemTable indexes and SSTable block
+indexes, merge physical records and resolve snapshot visibility. See the
+[Phase 11 report](phase11.md) for point reads and the [Phase 12 report](phase12.md)
+for bounded scans, costs and measurements.
 
 See [transactions](transactions.md) and [SQL support](relational-and-sql.md).

@@ -2,8 +2,10 @@
 package lsmstore
 
 import (
+	"errors"
 	"strings"
 
+	"forgedb/internal/keyrange"
 	"forgedb/internal/mvcc"
 	"forgedb/internal/relational"
 	"forgedb/internal/storage"
@@ -16,6 +18,38 @@ type Store struct {
 }
 
 var _ relational.Store = (*Store)(nil)
+var _ relational.RangeStore = (*Store)(nil)
+
+func (s *Store) ScanRange(bounds keyrange.Bounds) ([]relational.KV, error) {
+	var rows []mvcc.Entry
+	var err error
+	if s.Tx != nil {
+		if err = s.Tx.GuardRange(bounds); err != nil {
+			return nil, err
+		}
+		rows, err = s.Tx.ScanRange(bounds)
+	} else if s.Versions != nil {
+		rows, err = s.Versions.ScanRange(bounds)
+	} else {
+		it, openErr := s.Manager.NewRangeIterator(bounds)
+		if openErr != nil {
+			return nil, openErr
+		}
+		for it.Next() {
+			item := it.Item()
+			rows = append(rows, mvcc.Entry{Key: string(item.Key), Value: item.Value})
+		}
+		err = errors.Join(it.Error(), it.Close())
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := make([]relational.KV, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, relational.KV{Key: row.Key, Value: row.Value})
+	}
+	return out, nil
+}
 
 func (s *Store) Get(key string) ([]byte, bool, error) {
 	if s.Tx != nil {

@@ -16,6 +16,7 @@ type Memtable struct {
 	mu      sync.RWMutex
 	entries map[string]Entry
 	bytes   uint64
+	keys    *keyNode
 }
 
 func New() *Memtable {
@@ -44,6 +45,8 @@ func (m *Memtable) Size() uint64 {
 func (m *Memtable) replaceLocked(key string, entry Entry) {
 	if old, ok := m.entries[key]; ok {
 		m.bytes -= uint64(len(key) + len(old.Value))
+	} else {
+		m.keys = insertKey(m.keys, key)
 	}
 	m.entries[key] = entry
 	m.bytes += uint64(len(key) + len(entry.Value))

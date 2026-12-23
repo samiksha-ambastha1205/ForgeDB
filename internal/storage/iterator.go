@@ -4,6 +4,7 @@ import (
 	"errors"
 	"sync"
 
+	"forgedb/internal/keyrange"
 	"forgedb/internal/memtable"
 	"forgedb/internal/sstable"
 )
@@ -73,6 +74,15 @@ func (it *snapshotIterator) Close() error {
 // NewIterator returns one sorted, version-resolved scan over all storage layers.
 // Sources are ordered newest to oldest: active, frozen newest-first, SSTables newest-first.
 func (m *Manager) NewIterator() (sstable.Iterator, error) {
+	return m.newIterator(nil)
+}
+
+// NewRangeIterator returns a consistent physical scan over [Start, End).
+func (m *Manager) NewRangeIterator(bounds keyrange.Bounds) (sstable.Iterator, error) {
+	return m.newIterator(&bounds)
+}
+
+func (m *Manager) newIterator(bounds *keyrange.Bounds) (sstable.Iterator, error) {
 	m.runtimeMetrics.RecordScan()
 	// Exclude writes and rotations while taking the in-memory snapshots so
 	// the scan has one consistent boundary across active/frozen Memtables.
@@ -81,10 +91,16 @@ func (m *Manager) NewIterator() (sstable.Iterator, error) {
 		m.mu.Unlock()
 		return nil, errors.New("database is closed")
 	}
-	activeSnapshot := m.active.Snapshot()
+	snapshot := func(table *memtable.Memtable) []memtable.Item {
+		if bounds != nil {
+			return table.RangeSnapshot(*bounds)
+		}
+		return table.Snapshot()
+	}
+	activeSnapshot := snapshot(m.active)
 	frozenSnapshots := make([][]memtable.Item, len(m.frozen))
 	for i, table := range m.frozen {
-		frozenSnapshots[i] = table.Snapshot()
+		frozenSnapshots[i] = snapshot(table)
 	}
 	files := append([]string(nil), m.flushedFiles...)
 	m.pinFilesLocked(files)
@@ -104,7 +120,11 @@ func (m *Manager) NewIterator() (sstable.Iterator, error) {
 			m.releaseFiles(files)
 			return nil, err
 		}
-		sources = append(sources, reader.NewIterator())
+		if bounds != nil {
+			sources = append(sources, reader.NewRangeIterator(*bounds))
+		} else {
+			sources = append(sources, reader.NewIterator())
+		}
 	}
 	return &pinnedIterator{Iterator: sstable.NewMergeIterator(sources...), manager: m, files: files}, nil
 }

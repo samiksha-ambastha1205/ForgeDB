@@ -1,0 +1,9 @@
+ok  	forgedb/internal/memtable	0.798s
+ok  	forgedb/internal/sstable	1.807s
+ok  	forgedb/internal/storage	4.621s
+ok  	forgedb/internal/mvcc	2.899s
+ok  	forgedb/internal/relational	2.262s
+ok  	forgedb/internal/sql/executor	1.708s
+ok  	forgedb/internal/sql/lexer	1.763s
+ok  	forgedb/internal/sql/parser	2.370s
+?   	forgedb/internal/sql/planner	[no test files]

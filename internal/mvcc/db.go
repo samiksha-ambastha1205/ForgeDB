@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"forgedb/internal/keyrange"
 	"forgedb/internal/storage"
 )
 
@@ -118,59 +119,7 @@ func (db *DB) scanAt(prefix string, seq uint64) ([]Entry, error) {
 	if !validKey(prefix) {
 		return nil, errors.New("reserved key prefix")
 	}
-	it, err := db.manager.NewIterator()
-	if err != nil {
-		return nil, err
-	}
-	defer it.Close()
-	type candidate struct {
-		value   []byte
-		seq     uint64
-		deleted bool
-	}
-	found := map[string]candidate{}
-	for it.Next() {
-		item := it.Item()
-		k := string(item.Key)
-		version := uint64(0)
-		value := item.Value
-		deleted := false
-		if strings.HasPrefix(k, dataPrefix) {
-			k, version, err = decodeVersion(k)
-			if err != nil {
-				return nil, err
-			}
-			if version > db.sequence {
-				return nil, errors.New("version exceeds committed sequence")
-			}
-			if version > seq {
-				continue
-			}
-			value, deleted, err = decodeValue(value)
-			if err != nil {
-				return nil, err
-			}
-		} else if strings.HasPrefix(k, "v|") {
-			continue
-		}
-		if !strings.HasPrefix(k, prefix) {
-			continue
-		}
-		if prev, ok := found[k]; !ok || version > prev.seq {
-			found[k] = candidate{value: append([]byte(nil), value...), seq: version, deleted: deleted}
-		}
-	}
-	if err = it.Error(); err != nil {
-		return nil, err
-	}
-	out := make([]Entry, 0, len(found))
-	for key, c := range found {
-		if !c.deleted {
-			out = append(out, Entry{key, c.value})
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
-	return out, nil
+	return db.scanRangeAt(keyrange.Prefix(prefix), seq)
 }
 
 func (db *DB) commit(ops []storage.BatchOperation) error {

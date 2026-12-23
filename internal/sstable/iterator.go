@@ -2,6 +2,9 @@ package sstable
 
 import (
 	"fmt"
+	"sort"
+
+	"forgedb/internal/keyrange"
 )
 
 // Item is one key-value entry returned by an SSTable iterator.
@@ -130,6 +133,8 @@ type TableIterator struct {
 	current    Item
 	closed     bool
 	err        error
+	bounds     keyrange.Bounds
+	done       bool
 }
 
 func (r *Reader) NewIterator() *TableIterator {
@@ -139,14 +144,30 @@ func (r *Reader) NewIterator() *TableIterator {
 	}
 }
 
+// NewRangeIterator seeks to the first block intersecting the half-open range.
+func (r *Reader) NewRangeIterator(bounds keyrange.Bounds) *TableIterator {
+	start := 0
+	if bounds.HasStart {
+		start = sort.Search(len(r.index), func(i int) bool { return string(r.index[i].LastKey) >= bounds.Start })
+	}
+	if bounds.Empty() {
+		start = len(r.index)
+	}
+	return &TableIterator{reader: r, blockIndex: start - 1, bounds: bounds}
+}
+
 func (it *TableIterator) Next() bool {
-	if it == nil || it.closed || it.err != nil {
+	if it == nil || it.closed || it.done || it.err != nil {
 		return false
 	}
 
 	for {
 		if it.block != nil && it.block.Next() {
 			it.current = it.block.Item()
+			if it.bounds.HasEnd && string(it.current.Key) >= it.bounds.End {
+				it.done = true
+				return false
+			}
 			return true
 		}
 
@@ -161,6 +182,11 @@ func (it *TableIterator) Next() bool {
 
 		it.blockIndex++
 		if it.blockIndex >= len(it.reader.index) {
+			it.done = true
+			return false
+		}
+		if it.bounds.HasEnd && string(it.reader.index[it.blockIndex].FirstKey) >= it.bounds.End {
+			it.done = true
 			return false
 		}
 
@@ -170,6 +196,10 @@ func (it *TableIterator) Next() bool {
 			return false
 		}
 		it.block = block
+		if it.bounds.HasStart {
+			start := it.bounds.Start
+			block.pos = sort.Search(len(block.items), func(i int) bool { return string(block.items[i].Key) >= start }) - 1
+		}
 	}
 }
 

@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"forgedb/internal/keyrange"
 )
 
 // Store provides ordered prefix scans and atomic mutations. Scan returns
@@ -17,6 +19,28 @@ type Store interface {
 	Get(key string) ([]byte, bool, error)
 	Scan(prefix string) ([]KV, error)
 	Apply([]Mutation) error
+}
+
+// RangeStore is an optional bounded-scan capability of a Store.
+type RangeStore interface {
+	ScanRange(keyrange.Bounds) ([]KV, error)
+}
+
+func scanStoreRange(store Store, bounds keyrange.Bounds) ([]KV, error) {
+	if ranged, ok := store.(RangeStore); ok {
+		return ranged.ScanRange(bounds)
+	}
+	items, err := store.Scan("")
+	if err != nil {
+		return nil, err
+	}
+	out := make([]KV, 0)
+	for _, item := range items {
+		if bounds.Contains(item.Key) {
+			out = append(out, item)
+		}
+	}
+	return out, nil
 }
 
 type KV struct {
@@ -399,37 +423,47 @@ func (db *Database) Update(name string, pk []any, row []any) error {
 
 // Scan returns rows in primary-key order over [start,end). Nil bounds are open.
 func (db *Database) Scan(name string, start, end []any) ([][]any, error) {
+	return db.ScanWithBounds(name, start, end, false, false)
+}
+
+// ScanWithBounds supports inclusive and exclusive primary-key endpoints.
+func (db *Database) ScanWithBounds(name string, start, end []any, exclusiveStart, inclusiveEnd bool) ([][]any, error) {
 	db.mu.Lock()
 	defer db.mu.Unlock()
 	t, err := db.table(name)
 	if err != nil {
 		return nil, err
 	}
-	var lo, hi string
+	bounds := keyrange.Prefix(rowPrefix(t))
 	if start != nil {
 		b, err := primaryBytes(t, start)
 		if err != nil {
 			return nil, err
 		}
-		lo = string(b)
+		bounds.Start = rowPrefix(t) + string(b)
+		if exclusiveStart {
+			bounds.Start += "\x00"
+		}
 	}
 	if end != nil {
 		b, err := primaryBytes(t, end)
 		if err != nil {
 			return nil, err
 		}
-		hi = string(b)
+		bounds.End = rowPrefix(t) + string(b)
+		if inclusiveEnd {
+			bounds.End += "\x00"
+		}
 	}
-	items, err := db.store.Scan(rowPrefix(t))
+	if bounds.Empty() {
+		return nil, nil
+	}
+	items, err := scanStoreRange(db.store, bounds)
 	if err != nil {
 		return nil, err
 	}
 	var rows [][]any
 	for _, item := range items {
-		key := strings.TrimPrefix(item.Key, rowPrefix(t))
-		if (start != nil && key < lo) || (end != nil && key >= hi) {
-			continue
-		}
 		row, err := DecodeRow(t.Columns, item.Value)
 		if err != nil {
 			return nil, err

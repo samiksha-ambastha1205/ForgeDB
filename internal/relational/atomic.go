@@ -2,7 +2,36 @@ package relational
 
 import (
 	"strings"
+
+	"forgedb/internal/keyrange"
 )
+
+func (s *statementStore) ScanRange(bounds keyrange.Bounds) ([]KV, error) {
+	items, err := scanStoreRange(s.base, bounds)
+	if err != nil {
+		return nil, err
+	}
+	merged := make(map[string][]byte, len(items))
+	for _, item := range items {
+		merged[item.Key] = item.Value
+	}
+	for key, op := range s.changes {
+		if !bounds.Contains(key) {
+			continue
+		}
+		if op.Delete {
+			delete(merged, key)
+		} else {
+			merged[key] = append([]byte(nil), op.Value...)
+		}
+	}
+	out := make([]KV, 0, len(merged))
+	for key, value := range merged {
+		out = append(out, KV{key, value})
+	}
+	SortKeys(out)
+	return out, nil
+}
 
 // Atomic executes a statement against a private overlay and publishes all
 // mutations together. The callback must not retain the supplied database.

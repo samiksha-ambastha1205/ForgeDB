@@ -199,3 +199,11 @@ identified reproducible build caches were removed.
 File-read amplification now measures file bytes returned by the operating
 system per logical storage byte returned. It includes metadata and cached
 file reads. It does not measure device traffic or SQL result bytes.
+
+### Phase 12 bounded scans
+
+The MemTable key index and SSTable block seeks now support bounded scans.
+Single-column primary-key SQL ranges use the bounded path when their types
+and ordering match the key codec. See the [engineering report](phase12.md)
+and [paired measurements](../results/phase12-range-medians.md). Byte-bounded
+cache redesign and persistent Bloom filters remain separate roadmap items.

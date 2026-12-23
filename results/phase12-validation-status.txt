@@ -1,0 +1,5 @@
+gofmt=0
+go-test=0
+go-test-race=0
+go-vet=0
+extended-race-stress=0
