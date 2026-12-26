@@ -1,93 +1,264 @@
 # ForgeDB
 
-ForgeDB is a Go LSM-backed relational database with checksummed WAL batches,
-immutable SSTables, manifest recovery and a persistent SQL API.
+**A persistent, LSM-tree-based relational database engine built from scratch in Go.**
+
+ForgeDB implements its own storage engine, write-ahead logging, SSTables, compaction, MVCC transactions and SQL execution layer. It includes a command-line shell and a React-based Studio for exploring queries, inspecting engine metrics and running workload experiments.
+
+![Go](https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-Database_Engine-336791?style=flat)
+
+## Overview
+
+ForgeDB explores how a relational database works beneath the SQL interface, from parsing and executing queries to persisting data on disk and recovering after a crash.
+
+Rather than wrapping an existing database, ForgeDB implements the underlying storage and transaction layers directly.
+
+### Key features
+
+- **LSM-based storage:** MemTables, immutable SSTables, manifests and leveled compaction.
+- **Durability and recovery:** Checksummed WAL batches, crash recovery and atomic statement persistence.
+- **MVCC transactions:** Snapshot isolation, write conflict detection and explicit transaction sessions.
+- **SQL execution:** Custom lexer, parser, planner and executor.
+- **Read-path optimization:** Bloom filters, caching and range iterators.
+- **Background maintenance:** Automatic flushing, compaction and group commit.
+- **ForgeDB Studio:** Interactive SQL editor, database metrics, workload laboratory and performance advisor.
+- **Benchmarking:** Reproducible workloads and comparison experiments with SQLite.
+
+## ForgeDB Studio
+
+ForgeDB Studio provides a browser-based interface to the engine.
+
+- Execute SQL queries and inspect results.
+- Explore tables and indexes.
+- Run transaction workflows.
+- Observe storage and execution metrics.
+- Run configurable workload experiments.
+- Inspect performance recommendations.
+
+## Architecture
 
 ```text
-SQL -> parser -> planner/executor -> relational -> MVCC -> LSM
-                                                        |
-                                WAL / MemTables / L0 -> L1 -> ... -> bottom
-                                                        |
-                                                   manifest / disk
+        CLI Shell             ForgeDB Studio
+            |                       |
+            +-----------+-----------+
+                        |
+                   SQL Interface
+                        |
+              Lexer -> Parser
+                        |
+                Planner / Executor
+                        |
+                 Relational Layer
+                        |
+                MVCC Transactions
+                        |
+                  Storage Manager
+                        |
+          +-------------+-------------+
+          |             |             |
+         WAL         MemTables     SSTables
+                                      |
+                              Leveled Compaction
 ```
 
-The persistent manager writes and syncs a WAL batch before applying it to the
-MemTable. Reads check active and frozen MemTables, then SSTables newest first.
-Flush installs a synced table through the manifest. Compaction retains files
-that active readers still use. A bounded background worker flushes and
-compacts levels. Use `OpenWithMaintenance` to configure level targets and
-limits. See [architecture](docs/architecture.md).
+The storage manager coordinates persistent writes, reads, flushing and compaction. The manifest tracks the installed storage state across restarts.
+
+### Write path
+
+1. SQL statements are parsed and executed.
+2. Changes are encoded into an atomic WAL batch.
+3. The WAL batch is written and synced before applying it to the MemTable.
+4. MemTables are flushed into immutable SSTables.
+5. Background compaction reorganizes SSTables across levels.
+
+### Read path
+
+1. Check active and frozen MemTables.
+2. Search relevant SSTables in precedence order.
+3. Use Bloom filters and caching to reduce unnecessary reads.
+4. Apply MVCC visibility rules when retrieving versioned records.
 
 ## Quick start
 
-Use Go 1.27.5 from the project root. A Go application can open a database with
-`forgedb.Open(dir)`, execute one statement with `db.Exec(sql)`, and release
-the database with `db.Close()`. Check errors from all three calls.
+### Requirements
 
-```go
-db, err := forgedb.Open("mydb")
-if err != nil { return err }
-defer db.Close()
-_, err = db.Exec("CREATE TABLE users (id INT64 PRIMARY KEY, name STRING)")
-if err != nil { return err }
-_, err = db.Exec("INSERT INTO users VALUES (1, 'Ada'), (2, 'Bob')")
-if err != nil { return err }
-result, err := db.Exec("SELECT name FROM users WHERE id = 1")
-if err != nil { return err }
-fmt.Println(result.Rows)
+- Go 1.27.5
+- Node.js and npm for ForgeDB Studio
+
+### Run the SQL shell
+
+```powershell
+go run ./cmd/forgedb -db .\mydb
 ```
 
-Use `db.NewSession()` for transactions. Execute `BEGIN`, SQL statements,
-then `COMMIT` or `ROLLBACK` through the session. Close the session when done.
-A conflicting commit fails and ends the transaction. Retry the whole
-transaction with a new snapshot.
+Example SQL:
+
+```sql
+CREATE TABLE users (
+    id INT64 PRIMARY KEY,
+    name STRING
+);
+
+INSERT INTO users VALUES
+    (1, 'Ada'),
+    (2, 'Bob');
+
+SELECT name FROM users WHERE id = 1;
+```
+
+The shell also supports:
+
+```text
+.tables
+.schema [table]
+.stats
+.advise
+.quit
+```
+
+### Run ForgeDB Studio
+
+From the repository root, start the backend:
+
+```powershell
+go run ./cmd/forgedb-server
+```
+
+In a second terminal:
+
+```powershell
+cd studio
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+### Execute a SQL script
+
+```powershell
+go run ./cmd/forgedb -db .\mydb -f .\script.sql
+```
+
+## Transactions
+
+ForgeDB supports explicit transaction sessions with snapshot isolation and write conflict detection.
+
+```sql
+BEGIN;
+
+INSERT INTO users VALUES (3, 'Charlie');
+
+COMMIT;
+```
+
+Use `ROLLBACK` to discard a transaction. A conflicting commit fails and ends the transaction; retry the entire transaction with a new snapshot.
+
+## Performance and benchmarking
+
+ForgeDB includes a benchmark runner for seeded point-read, scan, write and mixed workloads.
+
+```powershell
+go run ./cmd/forgedb-bench -rows 100 -n 200 -warmup 20 -seed 1 -workload mixed
+```
+
+The runner produces JSON results and records the platform, Go version and durability mode.
+
+Measured operation latencies exclude setup and warmup. Storage counters include those phases.
+
+- [Benchmark results](results/RESULTS.md)
+- [Benchmark methodology](docs/experiments.md)
+- [SQLite comparison summary](results/phase11-sqlite-summary.md)
+- [Range scan experiments](results/phase12-range-medians.md)
+
+## Testing and reliability
+
+Run the full Go test suite:
 
 ```powershell
 go test ./... -count=1
 go test -race ./... -count=1
 go vet ./...
-go test ./internal/sql/executor -run TestSQLWorkflow -v
-go run ./cmd/forgedb -db .\mydb
-go run ./cmd/forgedb -db .\mydb -f .\script.sql
-go run ./cmd/forgedb-bench -rows 100 -n 200 -warmup 20 -seed 1 -workload mixed
 ```
 
-The root integration tests use temporary OS-backed directories, including
-reopen and WAL failure cases. The shell accepts semicolon-terminated SQL and
-supports .tables, .schema [table], .stats, .advise and .quit. See
-[the audit](docs/ROADMAP_AUDIT.md) and [component notes](docs/relational-and-sql.md).
+Build the Studio:
 
-The benchmark command emits JSON for seeded point, scan, write or mixed SQL
-workloads on a temporary OS-backed database. Latencies cover measured
-operations only. Storage counters include setup and warmup. The command
-records the Go version, platform and durability mode. The shared SQL
-comparison runner and measured smoke results are described in
-[experiments](docs/experiments.md) and [results](results/RESULTS.md).
+```powershell
+cd studio
+npm run build
+```
 
-## Current limitations
+The repository includes tests covering:
 
-- Maintenance targets are configurable. The default uses four levels,
-  a 4 MiB MemTable target and bounded frozen and L0 backlogs.
-- Map-based MemTables. MVCC point reads use an in-memory sequence index
-  reconstructed on open. Range scans still traverse storage iterators.
-  Call `db.PruneVersions()` to remove versions no active transaction can see.
-- Bloom filters are rebuilt at open and the cache is bounded by entries.
-- Sessions provide snapshot isolation with write conflict detection. Disjoint
-  writes can exhibit write skew. SQL range scans and schema access use
-  additional conservative conflict checks for index and catalog consistency.
-- The MVCC namespace is readable by this version alongside legacy keys.
-  Older binaries cannot read subsequent versioned writes. Back up before upgrade.
-- Windows directory syncing is unsupported. Power-loss durability is unproven.
-- Single-process, single-open-instance access only. No directory lock is enforced.
-- Each statement is one atomic WAL batch. A sync error has an uncertain
-  outcome and may recover as a complete statement. Large statements and
-  index backfills must fit the WAL frame limit.
+- WAL encoding, checksums and recovery.
+- Persistent storage and database reopening.
+- Crash-boundary and failure scenarios.
+- MVCC transactions and conflict handling.
+- SSTable iteration and compaction.
+- SQL execution and index consistency.
+- Studio API and workload experiments.
 
-The SQL API records workload observations for `db.Advise()`. Recommendations
-suggest controlled experiments and never change settings automatically.
-File-read amplification is measured at the storage boundary, including OS
-cache hits. Physical device I/O remains unmeasured. Historical filesystem measurements are in
-[engineering notes](docs/notes.md).
+## Repository structure
 
-The [Phase 11 report](docs/phase11.md) covers the MVCC change, measured
-results, validation commands and remaining roadmap work.
+```text
+ForgeDB/
+├── cmd/
+│   ├── forgedb/          # SQL shell
+│   ├── forgedb-server/   # Studio backend
+│   └── forgedb-bench/    # Benchmark runner
+├── internal/
+│   ├── wal/              # Write-ahead log
+│   ├── memtable/         # In-memory storage
+│   ├── sstable/          # Immutable sorted tables
+│   ├── storage/          # Storage management and compaction
+│   ├── manifest/         # Persistent storage metadata
+│   ├── mvcc/             # Transaction and version management
+│   ├── relational/       # Relational data layer
+│   ├── sql/              # SQL processing
+│   ├── bloom/            # Bloom filters
+│   ├── cache/            # Caching
+│   ├── intelligence/     # Metrics and recommendations
+│   └── studioapi/        # Studio API
+├── studio/               # React + TypeScript frontend
+├── bench/                # Benchmark tooling
+├── results/              # Experiment results
+└── docs/                  # Architecture and engineering notes
+```
+
+## Engineering documentation
+
+- [Architecture](docs/architecture.md)
+- [Relational and SQL layers](docs/relational-and-sql.md)
+- [Transactions](docs/transactions.md)
+- [Engineering decisions](docs/decisions.md)
+- [Benchmark experiments](docs/experiments.md)
+- [Roadmap audit](docs/ROADMAP_AUDIT.md)
+
+## Design trade-offs and limitations
+
+ForgeDB is an educational systems database, not a production replacement for established database systems.
+
+- Supports single-process, single-open-instance access. Directory locking is not enforced.
+- Provides snapshot isolation with write conflict detection, not full serializability.
+- Disjoint writes can exhibit write skew.
+- MemTables are map-based, and the MVCC point-read index is reconstructed on open.
+- Bloom filters are rebuilt at open, and the cache is bounded by entries.
+- A WAL sync error has an uncertain outcome; a complete statement may recover.
+- Windows directory syncing is unsupported, and power-loss durability remains unproven.
+- Older binaries cannot read subsequent versioned writes. Back up before upgrading.
+
+Maintenance targets and limits are configurable through `OpenWithMaintenance`.
+
+## Performance advisor
+
+ForgeDB records workload observations for `db.Advise()`.
+
+The advisor recommends controlled experiments rather than automatically changing engine settings. File-read amplification is measured at the storage boundary, including operating-system cache hits; physical device I/O is not measured.
+
+## Project motivation
+
+ForgeDB was built to understand the engineering trade-offs behind database systems: durability versus write throughput, read amplification, version visibility, compaction and crash recovery.
+
+The project combines a custom Go database engine with an interactive interface for inspecting and experimenting with its behavior.
